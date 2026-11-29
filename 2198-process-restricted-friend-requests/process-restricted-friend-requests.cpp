@@ -1,29 +1,40 @@
 class Solution {
-public:
-    vector<int> parent;
+    vector<int> parent, sz;
 
     int find(int x) {
-        if (parent[x] == x)
-            return x;
-
-        return parent[x] = find(parent[x]);
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];
+            x = parent[x];
+        }
+        return x;
     }
 
     void unite(int a, int b) {
-        parent[find(a)] = find(b);
+        a = find(a);
+        b = find(b);
+
+        if (a == b) return;
+
+        if (sz[a] < sz[b])
+            swap(a, b);
+
+        parent[b] = a;
+        sz[a] += sz[b];
     }
 
+public:
     vector<bool> friendRequests(
         int n,
         vector<vector<int>>& restrictions,
         vector<vector<int>>& requests
     ) {
         parent.resize(n);
+        sz.assign(n, 1);
 
         for (int i = 0; i < n; i++)
             parent[i] = i;
 
-        vector<bool> ans;
+        vector<bool> result;
 
         for (auto &req : requests) {
             int u = find(req[0]);
@@ -44,12 +55,12 @@ public:
                 }
             }
 
-            ans.push_back(valid);
+            result.push_back(valid);
 
             if (valid)
                 unite(u, v);
         }
 
-        return ans;
+        return result;
     }
 };
