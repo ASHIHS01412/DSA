@@ -9,37 +9,28 @@
  * };
  */
 class Solution {
+    ListNode* successor = NULL;
+
+    ListNode* reverseN(ListNode* head, int n) {
+        if (n == 1) {
+            successor = head->next;
+            return head;
+        }
+
+        ListNode* last = reverseN(head->next, n - 1);
+
+        head->next->next = head;
+        head->next = successor;
+
+        return last;
+    }
+
 public:
     ListNode* reverseBetween(ListNode* head, int left, int right) {
-        if (!head || left == right)
-            return head;
+        if (left == 1)
+            return reverseN(head, right);
 
-        ListNode* curr = head;
-        ListNode* prev = NULL;
-
-        for (int i = 1; i < left; i++) {
-            prev = curr;
-            curr = curr->next;
-        }
-
-        ListNode* connection = prev;
-        ListNode* tail = curr;
-
-        ListNode* before = NULL;
-
-        for (int i = 0; i < right - left + 1; i++) {
-            ListNode* next = curr->next;
-            curr->next = before;
-            before = curr;
-            curr = next;
-        }
-
-        if (connection)
-            connection->next = before;
-        else
-            head = before;
-
-        tail->next = curr;
+        head->next = reverseBetween(head->next, left - 1, right - 1);
 
         return head;
     }
