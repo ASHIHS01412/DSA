@@ -11,27 +11,36 @@
 class Solution {
 public:
     ListNode* reverseBetween(ListNode* head, int left, int right) {
-        ListNode dummy(0);
-        dummy.next = head;
+        if (!head || left == right)
+            return head;
 
-        ListNode* prev = &dummy;
+        ListNode* curr = head;
+        ListNode* prev = NULL;
 
-        // Move prev to node before left
         for (int i = 1; i < left; i++) {
-            prev = prev->next;
+            prev = curr;
+            curr = curr->next;
         }
 
-        ListNode* curr = prev->next;
+        ListNode* connection = prev;
+        ListNode* tail = curr;
 
-        // Reverse the selected section
-        for (int i = 0; i < right - left; i++) {
+        ListNode* before = NULL;
+
+        for (int i = 0; i < right - left + 1; i++) {
             ListNode* next = curr->next;
-
-            curr->next = next->next;
-            next->next = prev->next;
-            prev->next = next;
+            curr->next = before;
+            before = curr;
+            curr = next;
         }
 
-        return dummy.next;
+        if (connection)
+            connection->next = before;
+        else
+            head = before;
+
+        tail->next = curr;
+
+        return head;
     }
 };
