@@ -11,7 +11,7 @@
  */
 class Solution {
 public:
-    TreeNode* helper(vector<int> num, int st , int end){
+    TreeNode* helper(vector<int>& num, int st , int end){
         if(st > end){
             return NULL;
         }
