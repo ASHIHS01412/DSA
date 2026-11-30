@@ -1,6 +1,6 @@
 class Cashier {
     int n, discount, count;
-    map<int, int> price;
+    unordered_map<int, int> price;
 
 public:
     Cashier(int n, int discount, vector<int>& products, vector<int>& prices) {
@@ -21,8 +21,9 @@ public:
             total += price[product[i]] * amount[i];
         }
 
-        if (count % n == 0) {
-            total = total - (total * discount / 100.0);
+        if (count == n) {
+            total = total * (100 - discount) / 100.0;
+            count = 0;
         }
 
         return total;
