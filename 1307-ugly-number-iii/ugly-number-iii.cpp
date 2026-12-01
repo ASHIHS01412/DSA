@@ -1,30 +1,22 @@
 class Solution {
 public:
+    long long lcm(long long a, long long b) {
+        return a / gcd(a, b) * b;
+    }
+
     long long gcd(long long a, long long b) {
         return b == 0 ? a : gcd(b, a % b);
     }
 
-    long long lcm(long long a, long long b, long long limit) {
-        long long x = a / gcd(a, b);
-
-        if(x > limit / b) {
-            return limit + 1;
-        }
-
-        return x * b;
-    }
-
     int nthUglyNumber(int n, int a, int b, int c) {
 
-        long long limit = 2000000000LL;
+        long long ab = lcm(a, b);
+        long long bc = lcm(b, c);
+        long long ac = lcm(a, c);
 
-        long long ab = lcm(a, b, limit);
-        long long bc = lcm(b, c, limit);
-        long long ac = lcm(a, c, limit);
+        long long abc = lcm(ab, c);
 
-        long long abc = lcm(ab, c, limit);
-
-        long long low = 1, high = limit;
+        long long low = 1, high = 2e9;
 
         while(low < high) {
 
@@ -35,10 +27,12 @@ public:
                 - mid / ab - mid / bc - mid / ac
                 + mid / abc;
 
-            if(count < n)
+            if(count < n) {
                 low = mid + 1;
-            else
+            }
+            else {
                 high = mid;
+            }
         }
 
         return low;
