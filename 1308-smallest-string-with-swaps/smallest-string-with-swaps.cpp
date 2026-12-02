@@ -1,16 +1,30 @@
 
 class Solution {
 public:
-    void dfs(int node, vector<vector<int>>& adj,
-             vector<bool>& visited, vector<int>& component) {
+    vector<int> parent, rank;
 
-        visited[node] = true;
-        component.push_back(node);
+    int find(int x) {
+        if (parent[x] != x) {
+            parent[x] = find(parent[x]);
+        }
+        return parent[x];
+    }
 
-        for (int next : adj[node]) {
-            if (!visited[next]) {
-                dfs(next, adj, visited, component);
-            }
+    void unite(int x, int y) {
+
+        int px = find(x);
+        int py = find(y);
+
+        if (px == py) return;
+
+        if (rank[px] < rank[py]) {
+            swap(px, py);
+        }
+
+        parent[py] = px;
+
+        if (rank[px] == rank[py]) {
+            rank[px]++;
         }
     }
 
@@ -19,34 +33,37 @@ public:
 
         int n = s.size();
 
-        vector<vector<int>> adj(n);
-
-        for (auto& p : pairs) {
-            adj[p[0]].push_back(p[1]);
-            adj[p[1]].push_back(p[0]);
-        }
-
-        vector<bool> visited(n, false);
+        parent.resize(n);
+        rank.assign(n, 0);
 
         for (int i = 0; i < n; i++) {
-            if (!visited[i]) {
-                vector<int> component;
+            parent[i] = i;
+        }
 
-                dfs(i, adj, visited, component);
+        for (auto& p : pairs) {
+            unite(p[0], p[1]);
+        }
 
-                vector<char> chars;
+        unordered_map<int, vector<int>> groups;
 
-                for (int idx : component) {
-                    chars.push_back(s[idx]);
-                }
+        for (int i = 0; i < n; i++) {
+            groups[find(i)].push_back(i);
+        }
 
-                sort(chars.begin(), chars.end());
+        for (auto& [root, indices] : groups) {
 
-                sort(component.begin(), component.end());
+            string chars;
 
-                for (int j = 0; j < component.size(); j++) {
-                    s[component[j]] = chars[j];
-                }
+            for (int idx : indices) {
+                chars += s[idx];
+            }
+
+            sort(chars.begin(), chars.end());
+
+            sort(indices.begin(), indices.end());
+
+            for (int j = 0; j < indices.size(); j++) {
+                s[indices[j]] = chars[j];
             }
         }
 
