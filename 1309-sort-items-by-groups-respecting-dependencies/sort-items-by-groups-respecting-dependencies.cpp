@@ -1,42 +1,34 @@
 
 class Solution {
-    bool dfs(int u, vector<vector<int>>& graph,
-             vector<int>& state, vector<int>& order) {
+public:
+    vector<int> topSort(vector<vector<int>>& graph,
+                        vector<int>& indegree) {
+        queue<int> q;
+        vector<int> order;
 
-        if (state[u] == 1) return false;
-        if (state[u] == 2) return true;
-
-        state[u] = 1;
-
-        for (int v : graph[u]) {
-            if (!dfs(v, graph, state, order))
-                return false;
+        for (int i = 0; i < indegree.size(); i++) {
+            if (indegree[i] == 0)
+                q.push(i);
         }
 
-        state[u] = 2;
-        order.push_back(u);
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
 
-        return true;
-    }
+            order.push_back(u);
 
-    bool topo(vector<vector<int>>& graph,
-              vector<int>& order) {
-
-        int n = graph.size();
-        vector<int> state(n, 0);
-
-        for (int i = 0; i < n; i++) {
-            if (state[i] == 0) {
-                if (!dfs(i, graph, state, order))
-                    return false;
+            for (int v : graph[u]) {
+                if (--indegree[v] == 0)
+                    q.push(v);
             }
         }
 
-        reverse(order.begin(), order.end());
-        return true;
+        if (order.size() != graph.size())
+            return {};
+
+        return order;
     }
 
-public:
     vector<int> sortItems(int n, int m,
         vector<int>& group,
         vector<vector<int>>& beforeItems) {
@@ -49,19 +41,28 @@ public:
         vector<vector<int>> itemGraph(n);
         vector<vector<int>> groupGraph(m);
 
+        vector<int> itemIndegree(n, 0);
+        vector<int> groupIndegree(m, 0);
+
         for (int i = 0; i < n; i++) {
             for (int prev : beforeItems[i]) {
                 itemGraph[prev].push_back(i);
+                itemIndegree[i]++;
 
-                if (group[prev] != group[i])
+                if (group[prev] != group[i]) {
                     groupGraph[group[prev]].push_back(group[i]);
+                    groupIndegree[group[i]]++;
+                }
             }
         }
 
-        vector<int> itemOrder, groupOrder;
+        vector<int> itemOrder =
+            topSort(itemGraph, itemIndegree);
 
-        if (!topo(itemGraph, itemOrder) ||
-            !topo(groupGraph, groupOrder))
+        vector<int> groupOrder =
+            topSort(groupGraph, groupIndegree);
+
+        if (itemOrder.empty() || groupOrder.empty())
             return {};
 
         vector<vector<int>> groupedItems(m);
