@@ -1,32 +1,20 @@
-
 class Solution {
 public:
     string resultingString(string s) {
-        stack<char> st;
+        string st;
 
         for (char c : s) {
-
             if (!st.empty() &&
-                (abs(st.top() - c) == 1 ||
-                (st.top() == 'a' && c == 'z') ||
-                (st.top() == 'z' && c == 'a'))) {
-
-                st.pop();
+                (abs(st.back() - c) == 1 ||
+                 abs(st.back() - c) == 25)) {
+                st.pop_back();
             }
             else {
-                st.push(c);
+                st.push_back(c);
             }
         }
 
-        string ans = "";
-
-        while (!st.empty()) {
-            ans += st.top();
-            st.pop();
-        }
-
-        reverse(ans.begin(), ans.end());
-
-        return ans;
+        return st;
     }
 };
+
