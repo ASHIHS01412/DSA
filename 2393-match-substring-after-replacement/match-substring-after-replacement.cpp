@@ -1,4 +1,3 @@
-
 class Solution {
 public:
     bool matchReplacement(string s, string sub,
